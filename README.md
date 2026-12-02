@@ -8,6 +8,8 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
 ![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?logo=shadcnui&logoColor=white)
 
+**Demo:** https://logicarga.vercel.app/
+
 Plataforma web para empresas de transporte de carga. Conecta a la **empresa (administrador)** con sus **choferes/camioneros**: el administrador gestiona choferes, remitos, gastos y pagos, y cada chofer consulta sus viajes y pagos desde su propio panel.
 
 > **Estado actual:** prototipo académico de frontend (demo), pensado para evolucionar a un producto comercial. No hay backend ni base de datos: los datos son de ejemplo y viven en memoria, por lo que **se reinician al recargar la página**. El login y el registro son simulados.
