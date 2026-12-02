@@ -1,5 +1,13 @@
 # LogiCarga
 
+> **EN:** Web platform for freight transport companies. Admins manage drivers, delivery notes (*remitos*), expenses and payments; each driver sees their own trips and payments. Front-end prototype built with React, TypeScript and Vite.
+
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?logo=shadcnui&logoColor=white)
+
 Plataforma web para empresas de transporte de carga. Conecta a la **empresa (administrador)** con sus **choferes/camioneros**: el administrador gestiona choferes, remitos, gastos y pagos, y cada chofer consulta sus viajes y pagos desde su propio panel.
 
 > **Estado actual:** prototipo académico de frontend (demo), pensado para evolucionar a un producto comercial. No hay backend ni base de datos: los datos son de ejemplo y viven en memoria, por lo que **se reinician al recargar la página**. El login y el registro son simulados.
@@ -39,10 +47,50 @@ Plataforma web para empresas de transporte de carga. Conecta a la **empresa (adm
 - [React Router](https://reactrouter.com/) para la navegación
 - [TanStack Query](https://tanstack.com/query), [React Hook Form](https://react-hook-form.com/) + [Zod](https://zod.dev/)
 - [Recharts](https://recharts.org/), [Lucide](https://lucide.dev/) (íconos), [next-themes](https://github.com/pacocoursey/next-themes)
-- [Vitest](https://vitest.dev/) + Testing Library para pruebas
+- [Vitest](https://vitest.dev/) + Testing Library para pruebas (configurado; hoy solo hay una prueba de ejemplo)
 - ESLint para análisis estático
 
 Proyecto generado inicialmente con [Lovable](https://lovable.dev/).
+
+---
+
+## Arquitectura
+
+LogiCarga es una **aplicación de una sola página (SPA) solo de frontend**: no hay servidor ni base de datos, y el estado vive en memoria dentro del navegador.
+
+```mermaid
+flowchart LR
+    subgraph Publico["Sitio público"]
+        A["Landing"] --> B["Login / Registro"]
+    end
+    B -->|rol Administrador| ADM
+    B -->|rol Camionero| DSH["Panel del chofer<br/>/dashboard"]
+    subgraph ADM["Panel del administrador (/admin)"]
+        P1["Panel"]
+        P2["Choferes"]
+        P3["Remitos"]
+        P4["Gastos"]
+        P5["Pagos"]
+        P6["Asistente"]
+    end
+    ADM <--> STORE[("Store en memoria<br/>React Context")]
+    DSH --> STORE
+```
+
+- **Navegación:** React Router define tres zonas: pública, administrador (`/admin/*`) y chofer (`/dashboard`). Por ahora las rutas no están protegidas.
+- **Estado global:** `src/lib/store.tsx` es un Context de React con `useState` y datos de ejemplo. Las pantallas leen y modifican los datos a través de `useStore()`, que expone alta, edición y baja de choferes, remitos y pagos, y alta de gastos. Todo se reinicia al recargar.
+- **Interfaz:** componentes de shadcn/ui sobre Tailwind CSS, con tema claro/oscuro (next-themes).
+- **Asistente:** una función de reglas con expresiones regulares que consulta los datos del store. No usa un modelo de IA externo.
+- **TanStack Query:** está configurado en `App.tsx`, pero hoy los datos no vienen de una API. Queda listo para cuando exista un backend.
+
+### Modelo de datos
+
+| Entidad | Campos principales | Se relaciona con |
+|---|---|---|
+| Chofer | nombre, contacto, edad, antigüedad, camión, patente (identificador), vencimientos de ITV, carnet y sicofísico | — |
+| Remito | id, origen, destino, fecha, estado (*Asignado*, *En tránsito*, *Entregado*), monto facturado, mercadería | Chofer (por nombre) |
+| Gasto | id, categoría (Combustible, Viáticos, Mantenimiento, Peajes, Otros), descripción, monto, fecha, fotos del comprobante | Remito (por id) y Chofer (por nombre) |
+| Pago | id, método (Efectivo o Cheque), monto, concepto, fecha de carga, fecha desde la que está disponible, referencia | Chofer (por nombre) |
 
 ---
 
@@ -155,6 +203,8 @@ logicarga/
 - Sin backend: los datos se pierden al recargar la página.
 - Login, registro y verificación de email son simulados (sin autenticación real ni protección de rutas).
 - El panel del chofer usa un usuario fijo de ejemplo.
+- Los gastos solo se pueden agregar (todavía sin edición ni baja) y las relaciones entre entidades se hacen por nombre, no por identificadores únicos.
+- Las pruebas automáticas se reducen a una prueba de ejemplo.
 - El asistente responde con reglas predefinidas, no con IA generativa.
 - Hoja de ruta hacia una versión comercial: base de datos y API, autenticación real con roles, aprobación de cuentas por el administrador, aislamiento multi-empresa (cada empresa ve solo sus datos), exportación de reportes y despliegue en producción.
 
